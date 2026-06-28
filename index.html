@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#EA1D2C">
+  <title>Brutus Burger</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ========================================================
+     TELA 1 — CARDÁPIO
+     ======================================================== -->
+<div id="screen-home" class="screen active">
+
+  <!-- Badge NÃO atualiza ao adicionar item — só ao entrar no carrinho (Atrito #1) -->
+  <header class="app-header">
+    <div class="header-location">
+      <div class="location-label">Entregar em</div>
+      <div class="location-addr">Meu endereço <span class="location-arrow">▾</span></div>
+    </div>
+    <button class="cart-btn" id="cart-btn" onclick="goToCart()">
+      <span class="cart-icon">🛒</span>
+      <span class="cart-badge" id="cart-badge">0</span>
+    </button>
+  </header>
+
+  <!-- Banner promocional estático (decorativo) -->
+  <div class="home-banner">
+    <div class="banner-content">
+      <span class="banner-tag">🚚 Frete grátis</span>
+      <div class="banner-title">Peça acima de R$&nbsp;30</div>
+      <div class="banner-sub">e ganhe frete grátis!</div>
+    </div>
+    <span class="banner-emoji">🍔</span>
+  </div>
+
+  <!-- Card da loja -->
+  <div class="store-card">
+    <img class="store-logo" src="img/store-logo.svg" alt="Brutus Burger">
+    <div>
+      <div class="store-name">Brutus Burger</div>
+      <div class="store-meta">
+        <span class="badge-green">Aberto</span>
+        <span class="store-dot">·</span>
+        <span>⭐ 4,8</span>
+        <span class="store-dot">·</span>
+        <span>30–40 min</span>
+        <span class="store-dot">·</span>
+        <span>R$ 5,99 entrega</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="cat-bar">
+    <nav class="cat-nav" id="cat-nav">
+      <button class="cat-pill active" data-cat="lanches"
+              onclick="setCategory('lanches')">Lanches</button>
+      <button class="cat-pill" data-cat="acompanhamentos"
+              onclick="setCategory('acompanhamentos')">Acompanhamentos</button>
+      <button class="cat-pill" data-cat="bebidas"
+              onclick="setCategory('bebidas')">Bebidas</button>
+    </nav>
+  </div>
+
+  <main class="menu-grid" id="menu-grid"></main>
+
+  <!-- Barra de navegação inferior (decorativa — sem busca P06) -->
+  <nav class="bottom-nav">
+    <button class="bnav-btn bnav-active">
+      <span class="bnav-icon">🏠</span>
+      <span>Início</span>
+    </button>
+    <button class="bnav-btn" onclick="goToCart()">
+      <span class="bnav-icon">🛒</span>
+      <span>Sacola</span>
+    </button>
+    <button class="bnav-btn">
+      <span class="bnav-icon">👤</span>
+      <span>Perfil</span>
+    </button>
+  </nav>
+
+</div>
+
+
+<!-- ========================================================
+     TELA 2 — DETALHE DO ITEM
+     ======================================================== -->
+<!-- botão voltar é overlay sobre a foto (renderizado pelo JS) -->
+<div id="screen-detail" class="screen">
+  <div id="detail-content"></div>
+</div>
+
+
+<!-- ========================================================
+     TELA 3 — CARRINHO
+     ======================================================== -->
+<div id="screen-cart" class="screen">
+
+  <header class="app-header app-header--back">
+    <button class="btn-back" onclick="navigateTo('home')">&#8592; Voltar</button>
+    <span class="header-title-sm">Meu Carrinho</span>
+    <div style="width:64px"></div>
+  </header>
+
+  <!-- "Limpar carrinho" apaga sem confirmação (Atrito #6) -->
+  <div id="cart-content"></div>
+
+</div>
+
+
+<!-- ========================================================
+     TELA 4 — CHECKOUT
+     Atrito #3: SEM botão Voltar / Cancelar.
+     Só é possível sair pelo botão do browser, o que esvazia o carrinho.
+     ======================================================== -->
+<div id="screen-checkout" class="screen">
+
+  <!-- Header sem botão de navegação (Atrito #3) -->
+  <header class="app-header">
+    <div class="header-brand">
+      <span class="brand-icon">🍔</span>
+      <span class="brand-name">BRUTUS BURGER</span>
+    </div>
+  </header>
+
+  <!-- Formulário SEM resumo do pedido (Atrito #5) -->
+  <form id="checkout-form" class="checkout-form" onsubmit="submitOrder(event)" novalidate>
+
+    <!-- Erro genérico, exibido acima do formulário (Atrito #5 / #2) -->
+    <div id="error-msg" class="error-banner" style="display:none"></div>
+
+    <div class="form-section">
+      <h3 class="section-heading">Dados de Entrega</h3>
+
+      <div class="field-group">
+        <label>Tipo de pedido</label>
+        <div class="radio-row">
+          <label class="radio-opt">
+            <input type="radio" name="tipo" value="entrega" checked> Entrega
+          </label>
+          <label class="radio-opt">
+            <input type="radio" name="tipo" value="retirada"> Retirada
+          </label>
+        </div>
+      </div>
+
+      <!-- Obrigatório — sem asterisco ou destaque (Atrito #9) -->
+      <div class="field-group">
+        <label>Nome completo</label>
+        <input type="text" id="f-nome" placeholder="Ex.: Maria da Silva">
+      </div>
+
+      <!-- Obrigatório — sem destaque (Atrito #9) -->
+      <div class="field-group">
+        <label>Endereço</label>
+        <input type="text" id="f-endereco" placeholder="Rua, número">
+      </div>
+
+      <!-- CEP sem validação — aceita qualquer texto (Atrito #6) -->
+      <!-- Obrigatório — sem destaque (Atrito #9) -->
+      <div class="field-group">
+        <label>CEP</label>
+        <input type="text" id="f-cep" placeholder="00000-000" inputmode="text">
+      </div>
+
+      <div class="field-group">
+        <label>Complemento <span class="label-optional">(opcional)</span></label>
+        <input type="text" id="f-complemento" placeholder="Apto, bloco, casa...">
+      </div>
+
+      <div class="field-group">
+        <label>Ponto de referência <span class="label-optional">(opcional)</span></label>
+        <input type="text" id="f-referencia" placeholder="Próximo ao mercado...">
+      </div>
+
+      <!-- Obrigatório — sem destaque (Atrito #9) -->
+      <div class="field-group">
+        <label>Telefone</label>
+        <input type="text" id="f-telefone" placeholder="(11) 99999-9999" inputmode="tel">
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3 class="section-heading">Forma de Pagamento</h3>
+
+      <!-- Sem validação — pode finalizar sem escolher (Atrito #6) -->
+      <div class="payment-list">
+        <label class="payment-opt">
+          <input type="radio" name="pgto" value="dinheiro"> 💵 Dinheiro
+        </label>
+        <label class="payment-opt">
+          <input type="radio" name="pgto" value="credito"> 💳 Cartão de Crédito
+        </label>
+        <label class="payment-opt">
+          <input type="radio" name="pgto" value="debito"> 💳 Cartão de Débito
+        </label>
+        <label class="payment-opt">
+          <input type="radio" name="pgto" value="pix"> 📱 Pix
+        </label>
+      </div>
+
+      <!-- Taxa aparece só no total final, sem nenhuma explicação (Atrito #10) -->
+      <div class="total-box" id="checkout-total"></div>
+    </div>
+
+    <div class="form-footer">
+      <!-- Sem spinner / feedback ao clicar; tela aparece ~2 s depois (Atrito #1) -->
+      <button type="submit" class="btn-primary btn-orange btn-full">
+        Finalizar pedido
+      </button>
+    </div>
+
+  </form>
+</div>
+
+
+<!-- ========================================================
+     TELA 5 — CONFIRMAÇÃO
+     ======================================================== -->
+<div id="screen-confirm" class="screen">
+  <div class="confirm-wrap">
+    <div class="confirm-icon">✅</div>
+    <h1 class="confirm-heading">Pedido recebido!</h1>
+    <div class="confirm-order-num" id="confirm-order-num"></div>
+
+    <div class="confirm-items-list" id="confirm-items"></div>
+
+    <div class="confirm-meta">
+      <div class="confirm-meta-row">
+        <span>Previsão de entrega</span>
+        <span>~40 minutos</span>
+      </div>
+      <div class="confirm-meta-row confirm-meta-total">
+        <span>Total pago</span>
+        <span id="confirm-total"></span>
+      </div>
+    </div>
+
+    <button class="btn-primary btn-orange btn-full mt-32" onclick="goHome()">
+      Voltar ao início
+    </button>
+    <button class="btn-track">
+      Acompanhar pedido
+    </button>
+  </div>
+</div>
+
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
